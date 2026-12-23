@@ -30,8 +30,19 @@ yarn-error.*
 .DS_Store
 *.pem
 
-# local env files
+# env files (API keys for auth, LangChain, maps). Commit .env.example instead.
+.env
 .env*.local
+!.env.example
+
+# Windows
+Thumbs.db
+desktop.ini
+
+# editor / tools
+.vscode/*
+!.vscode/extensions.json
+.claude/settings.local.json
 
 # typescript
 *.tsbuildinfo
