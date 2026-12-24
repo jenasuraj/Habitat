@@ -1,20 +1,25 @@
-import { useLocalSearchParams } from 'expo-router';
-import { Text, View } from 'react-native';
-import TodoForm from '@/components/TodoForm';
-import { useSettings } from '@/context/SettingsContext';
+import { useLocalSearchParams } from 'expo-router'
+import React from 'react'
+import { Text, View } from 'react-native'
+import TodoForm from '@/components/TodoForm'
+import { useSettings } from '@/context/SettingsContext'
 
-export default function EditTodoScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
-  const { getTodo } = useSettings();
-  const todo = getTodo(id);
+
+const EditTodoScreen = () => {
+  const { id } = useLocalSearchParams<{ id: string }>()
+  const { todos } = useSettings()
+  const todo = todos.find((t) => t.id === Number(id))
 
   if (!todo) {
     return (
-      <View className="flex-1 items-center justify-center bg-black p-6">
-        <Text className="text-base text-zinc-400">Todo not found.</Text>
+      <View className='flex-1 items-center justify-center bg-slate-900'>
+        <Text className='text-slate-400'>Todo not found.</Text>
       </View>
-    );
+    )
   }
 
-  return <TodoForm todo={todo} />;
+  // key makes the form reset its fields when you edit a different todo.
+  return <TodoForm key={todo.id} todo={todo} />
 }
+
+export default EditTodoScreen

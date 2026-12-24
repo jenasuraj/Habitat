@@ -1,71 +1,70 @@
-import { router } from 'expo-router';
-import { Calendar, Check, Pencil, RotateCcw, Trash2 } from 'lucide-react-native';
-import { Pressable, Text, View } from 'react-native';
-import { colors } from '@/constants/theme';
-import { useSettings, type Todo } from '@/context/SettingsContext';
-import { formatDate } from '@/utils/formatDate';
+import Ionicons from '@expo/vector-icons/Ionicons'
+import { useRouter } from 'expo-router'
+import React from 'react'
+import { Pressable, Text, View } from 'react-native'
+import { useSettings, type Todo } from '@/context/SettingsContext'
+import { formatDate } from '@/utils/formatDate'
 
-export default function TodoCard({ todo }: { todo: Todo }) {
-  const { toggleStatus, deleteTodo } = useSettings();
-  const isCompleted = todo.status === 'completed';
+const TodoCard = ({ todo }: { todo: Todo }) => {
+  const router = useRouter()
+  const { completeTodo, deleteTodo } = useSettings()
+  const isCompleted = todo.status === 'completed'
 
   return (
-    <View className="mb-3 rounded-2xl border border-zinc-800 bg-zinc-900 p-4">
-      <View className="flex-row items-start justify-between gap-3">
+    <View className='mb-4 rounded-2xl border border-slate-700 bg-slate-800 p-4'>
+      <View className='flex-row items-start justify-between gap-3'>
         <Text
-          className={`flex-1 text-lg font-semibold ${
-            isCompleted ? 'text-zinc-500 line-through' : 'text-white'
-          }`}>
+          className={`flex-1 text-lg font-semibold ${isCompleted ? 'text-slate-500 line-through' : 'text-white'}`}>
           {todo.name}
         </Text>
-        <View
-          className={`rounded-full px-3 py-1 ${
-            isCompleted ? 'bg-emerald-500/15' : 'bg-amber-500/15'
+        <Text
+          className={`rounded-full px-3 py-1 text-xs font-bold ${
+            isCompleted ? 'bg-emerald-500/20 text-emerald-400' : 'bg-amber-400/20 text-amber-400'
           }`}>
-          <Text
-            className={`text-xs font-semibold capitalize ${
-              isCompleted ? 'text-emerald-400' : 'text-amber-400'
-            }`}>
-            {todo.status}
-          </Text>
-        </View>
+          {todo.status}
+        </Text>
       </View>
 
       {todo.description ? (
-        <Text className="mt-2 text-sm text-zinc-400">{todo.description}</Text>
+        <Text className='mt-2 text-sm text-slate-400'>{todo.description}</Text>
       ) : null}
 
-      <View className="mt-3 flex-row items-center gap-2">
-        <Calendar size={14} color={colors.muted} />
-        <Text className="text-xs text-zinc-500">{formatDate(todo.dueDate)}</Text>
+      <View className='mt-3 flex-row items-center gap-2'>
+        <Ionicons name='time-outline' size={14} color='#64748b' />
+        <Text className='text-xs text-slate-500'>{formatDate(todo.dueDate)}</Text>
       </View>
 
-      <View className="mt-4 flex-row gap-2 border-t border-zinc-800 pt-4">
+      <View className='mt-4 flex-row gap-2 border-t border-slate-700 pt-4'>
         <Pressable
-          onPress={() => toggleStatus(todo.id)}
-          className="flex-1 flex-row items-center justify-center gap-2 rounded-xl bg-zinc-800 py-2.5 active:bg-zinc-700">
-          {isCompleted ? (
-            <RotateCcw size={16} color={colors.text} />
-          ) : (
-            <Check size={16} color={colors.success} />
-          )}
-          <Text className="text-sm font-medium text-white">
-            {isCompleted ? 'Undo' : 'Complete'}
+          onPress={() => completeTodo(todo.id)}
+          disabled={isCompleted}
+          className={`flex-1 flex-row items-center justify-center gap-2 rounded-xl py-2.5 ${
+            isCompleted ? 'bg-slate-700/50' : 'bg-emerald-500/15 active:bg-emerald-500/25'
+          }`}>
+          <Ionicons
+            name={isCompleted ? 'checkmark-done-circle' : 'checkmark-circle'}
+            size={18}
+            color={isCompleted ? '#64748b' : '#34d399'}
+          />
+          <Text className={`text-sm font-semibold ${isCompleted ? 'text-slate-500' : 'text-emerald-400'}`}>
+            {isCompleted ? 'Completed' : 'Complete'}
           </Text>
         </Pressable>
 
         <Pressable
           onPress={() => router.push(`/todos/create/${todo.id}`)}
-          className="items-center justify-center rounded-xl bg-zinc-800 px-4 active:bg-zinc-700">
-          <Pencil size={16} color={colors.accent} />
+          className='items-center justify-center rounded-xl bg-sky-500/15 px-4 active:bg-sky-500/25'>
+          <Ionicons name='create-outline' size={18} color='#38bdf8' />
         </Pressable>
 
         <Pressable
           onPress={() => deleteTodo(todo.id)}
-          className="items-center justify-center rounded-xl bg-red-500/10 px-4 active:bg-red-500/20">
-          <Trash2 size={16} color={colors.danger} />
+          className='items-center justify-center rounded-xl bg-red-500/15 px-4 active:bg-red-500/25'>
+          <Ionicons name='trash-outline' size={18} color='#f87171' />
         </Pressable>
       </View>
     </View>
-  );
+  )
 }
+
+export default TodoCard

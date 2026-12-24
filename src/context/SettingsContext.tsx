@@ -1,68 +1,50 @@
 import { createContext, useContext, useState, type ReactNode } from 'react';
 
-export type TodoStatus = 'pending' | 'completed';
-
 export interface Todo {
-  id: string;
+  id: number;
   name: string;
   description: string;
   dueDate: string; // ISO string
-  status: TodoStatus;
-  createdAt: string;
+  status: 'pending' | 'completed';
 }
 
 export type TodoInput = Pick<Todo, 'name' | 'description' | 'dueDate'>;
 
 interface SettingsContextType {
-  isOpen: boolean;
-  toggle: () => void;
   todos: Todo[];
   addTodo: (input: TodoInput) => void;
-  updateTodo: (id: string, input: TodoInput) => void;
-  toggleStatus: (id: string) => void;
-  deleteTodo: (id: string) => void;
-  getTodo: (id: string) => Todo | undefined;
+  updateTodo: (id: number, input: TodoInput) => void;
+  completeTodo: (id: number) => void;
+  deleteTodo: (id: number) => void;
 }
 
 const SettingsContext = createContext<SettingsContextType | null>(null);
 
 export function SettingsProvider({ children }: { children: ReactNode }) {
-  const [isOpen, setIsOpen] = useState(false);
   const [todos, setTodos] = useState<Todo[]>([]);
 
-  const toggle = () => setIsOpen((prev) => !prev);
-
   const addTodo = (input: TodoInput) => {
-    const todo: Todo = {
-      ...input,
-      id: Date.now().toString(),
-      status: 'pending',
-      createdAt: new Date().toISOString(),
-    };
-    setTodos((prev) => [todo, ...prev]);
+    setTodos((prev) => {
+      // New todos go on top, so the top one always has the highest id.
+      const id = prev.length === 0 ? 1 : prev[0].id + 1;
+      return [{ ...input, id, status: 'pending' }, ...prev];
+    });
   };
 
-  const updateTodo = (id: string, input: TodoInput) => {
+  const updateTodo = (id: number, input: TodoInput) => {
     setTodos((prev) => prev.map((t) => (t.id === id ? { ...t, ...input } : t)));
   };
 
-  const toggleStatus = (id: string) => {
-    setTodos((prev) =>
-      prev.map((t) =>
-        t.id === id ? { ...t, status: t.status === 'pending' ? 'completed' : 'pending' } : t
-      )
-    );
+  const completeTodo = (id: number) => {
+    setTodos((prev) => prev.map((t) => (t.id === id ? { ...t, status: 'completed' } : t)));
   };
 
-  const deleteTodo = (id: string) => {
+  const deleteTodo = (id: number) => {
     setTodos((prev) => prev.filter((t) => t.id !== id));
   };
 
-  const getTodo = (id: string) => todos.find((t) => t.id === id);
-
   return (
-    <SettingsContext.Provider
-      value={{ isOpen, toggle, todos, addTodo, updateTodo, toggleStatus, deleteTodo, getTodo }}>
+    <SettingsContext.Provider value={{ todos, addTodo, updateTodo, completeTodo, deleteTodo }}>
       {children}
     </SettingsContext.Provider>
   );
