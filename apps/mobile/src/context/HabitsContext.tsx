@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useState, type ReactNode } from 'react';
 import { api } from '@/lib/api';
+import { cancelHabitReminder, scheduleHabitReminder, syncHabitReminders } from '@/lib/notifications';
 
 export type HabitStatus = 'pending' | 'completed' | 'rejected';
 
@@ -45,6 +46,8 @@ export function HabitsProvider({ children }: { children: ReactNode }) {
     try {
       const { data } = await api.get<Habit[]>('/habits');
       setHabits(data);
+      // Reminders are a side effect: a denied permission must never break the list
+      void syncHabitReminders(data).catch(() => null);
     } finally {
       setLoading(false);
     }
@@ -52,18 +55,22 @@ export function HabitsProvider({ children }: { children: ReactNode }) {
   const createHabit = async (input: HabitInput) => {
     const { data } = await api.post<{ message: string; habit: Habit }>('/habits', input);
     setHabits((prev) => [data.habit, ...prev]);
+    void scheduleHabitReminder(data.habit).catch(() => null);
   };
   const updateHabit = async (id: string, input: HabitInput) => {
     const { data } = await api.put<Habit>(`/habits/${id}`, input);
     setHabits((prev) => replaceHabit(prev, data));
+    void scheduleHabitReminder(data).catch(() => null);
   };
   const setHabitStatus = async (id: string, status: FinalStatus) => {
     const { data } = await api.patch<Habit>(`/habits/${id}/status`, { status });
     setHabits((prev) => replaceHabit(prev, data));
+    void cancelHabitReminder(id).catch(() => null);
   };
   const deleteHabit = async (id: string) => {
     await api.delete(`/habits/${id}`);
     setHabits((prev) => prev.filter((h) => h.id !== id));
+    void cancelHabitReminder(id).catch(() => null);
   };
 
   return (

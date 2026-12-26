@@ -1,7 +1,8 @@
 import '../../global.css';
 import { Stack, usePathname } from 'expo-router';
 import { useEffect } from 'react';
-import { ActivityIndicator, View } from 'react-native';
+import { ActivityIndicator, Platform, View } from 'react-native';
+import HabitReminders from '@/components/HabitReminders';
 import { AuthProvider, useAuth } from '@/context/AuthContext';
 import { HabitsProvider } from '@/context/HabitsContext';
 
@@ -30,6 +31,8 @@ function RootNavigator() {
   // key: a new login starts with an empty habit list, never the previous user's
   return (
     <HabitsProvider key={token ?? 'signed-out'}>
+      {/* Reminders are phone-only, and only for a signed-in user */}
+      {token && Platform.OS !== 'web' ? <HabitReminders /> : null}
       <Stack screenOptions={{ headerShown: false }}>
         {/* Logged in: the app */}
         <Stack.Protected guard={!!token}>

@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { AppState } from 'react-native';
 import { api, getStatus, setApiToken } from '@/lib/api';
+import { clearHabitReminders } from '@/lib/notifications';
 import { getToken, removeToken, saveToken } from '@/lib/tokenStorage';
 
 export interface User {
@@ -72,6 +73,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await startSession(data.token, data.user);
   };
   const signOut = async () => {
+    // The next account on this phone must not get this user's reminders
+    await clearHabitReminders().catch(() => null);
     await removeToken();
     setApiToken(null);
     setSession(SIGNED_OUT);
