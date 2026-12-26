@@ -21,5 +21,7 @@ import { AuthService } from './auth.service.js';
   ],
   controllers: [AuthController],
   providers: [AuthService, AuthGuard],
+  // Other modules protect their routes with AuthGuard, which needs JwtService.
+  exports: [AuthGuard, JwtModule],
 })
 export class AuthModule {}

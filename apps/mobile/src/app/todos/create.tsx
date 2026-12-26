@@ -1,8 +1,5 @@
-import React from 'react'
-import TodoForm from '@/components/TodoForm'
+import HabitForm from '@/components/HabitForm';
 
-const CreateTodoScreen = () => {
-  return <TodoForm />
+export default function CreateHabitScreen() {
+  return <HabitForm />;
 }
-
-export default CreateTodoScreen

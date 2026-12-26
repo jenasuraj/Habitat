@@ -28,7 +28,7 @@ const LoginScreen = () => {
   return (
     <View className='flex-1 justify-center bg-slate-900 p-6'>
       <Text className='text-4xl font-bold text-white'>Welcome back</Text>
-      <Text className='mb-10 mt-2 text-slate-400'>Log in to see your todos</Text>
+      <Text className='mb-10 mt-2 text-slate-400'>Log in to see your habits</Text>
 
       <Text className='mb-2 text-sm font-medium text-slate-400'>Email</Text>
       <TextInput

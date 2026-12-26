@@ -14,7 +14,7 @@ export default function TodosLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: 'All Todos',
+          title: 'All Habits',
           tabBarIcon: ({ color, size, focused }) => (
             <Ionicons name={focused ? 'list' : 'list-outline'} size={size} color={color as string} />
           ),
@@ -30,7 +30,7 @@ export default function TodosLayout() {
         }}
       />
       {/* Edit screen: a route under todos/, but hidden from the tab bar. */}
-      <Tabs.Screen name="create/[id]" options={{ title: 'Edit Todo', href: null }} />
+      <Tabs.Screen name="create/[id]" options={{ title: 'Edit Habit', href: null }} />
       <Tabs.Screen
         name="profile"
         options={{

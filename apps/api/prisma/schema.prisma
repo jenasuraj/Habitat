@@ -14,6 +14,28 @@ model User {
   password  String // bcrypt hash, never the plain password
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+  habits    Habit[]
 
   @@map("users")
+}
+
+enum HabitStatus {
+  pending
+  completed
+  rejected
+}
+
+model Habit {
+  id          String      @id @default(uuid())
+  name        String
+  description String      @default("")
+  dueDate     DateTime
+  status      HabitStatus @default(pending)
+  userId      String
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@index([userId])
+  @@map("habits")
 }

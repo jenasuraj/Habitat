@@ -3,7 +3,7 @@ import { Stack, usePathname } from 'expo-router';
 import { useEffect } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import { AuthProvider, useAuth } from '@/context/AuthContext';
-import { SettingsProvider } from '@/context/SettingsContext';
+import { HabitsProvider } from '@/context/HabitsContext';
 
 function RootNavigator() {
   const { token, isLoading, revalidate } = useAuth();
@@ -27,29 +27,30 @@ function RootNavigator() {
     );
   }
 
+  // key: a new login starts with an empty habit list, never the previous user's
   return (
-    <Stack screenOptions={{ headerShown: false }}>
-      {/* Logged in: the app */}
-      <Stack.Protected guard={!!token}>
-        <Stack.Screen name="index" />
-        <Stack.Screen name="todos" />
-      </Stack.Protected>
+    <HabitsProvider key={token ?? 'signed-out'}>
+      <Stack screenOptions={{ headerShown: false }}>
+        {/* Logged in: the app */}
+        <Stack.Protected guard={!!token}>
+          <Stack.Screen name="index" />
+          <Stack.Screen name="todos" />
+        </Stack.Protected>
 
-      {/* Logged out: only login and register */}
-      <Stack.Protected guard={!token}>
-        <Stack.Screen name="login" />
-        <Stack.Screen name="register" />
-      </Stack.Protected>
-    </Stack>
+        {/* Logged out: only login and register */}
+        <Stack.Protected guard={!token}>
+          <Stack.Screen name="login" />
+          <Stack.Screen name="register" />
+        </Stack.Protected>
+      </Stack>
+    </HabitsProvider>
   );
 }
 
 export default function RootLayout() {
   return (
     <AuthProvider>
-      <SettingsProvider>
-        <RootNavigator />
-      </SettingsProvider>
+      <RootNavigator />
     </AuthProvider>
   );
 }

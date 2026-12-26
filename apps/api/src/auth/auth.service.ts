@@ -40,7 +40,7 @@ export class AuthService {
       select: publicUser,
     });
 
-    return { token: await this.signToken(user.id), user };
+    return { token: await this.signToken(user.id, user.email), user };
   }
 
   async login(email: string, password: string) {
@@ -54,7 +54,7 @@ export class AuthService {
       throw new UnauthorizedException('Invalid email or password');
     }
 
-    return { token: await this.signToken(user.id) };
+    return { token: await this.signToken(user.id, user.email) };
   }
 
   async me(userId: string) {
@@ -64,7 +64,7 @@ export class AuthService {
     return user;
   }
 
-  private signToken(userId: string) {
-    return this.jwtService.signAsync({ sub: userId });
+  private signToken(userId: string, email: string) {
+    return this.jwtService.signAsync({ sub: userId, email });
   }
 }

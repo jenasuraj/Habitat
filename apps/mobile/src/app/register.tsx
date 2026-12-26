@@ -2,7 +2,7 @@ import { Link } from 'expo-router'
 import React, { useState } from 'react'
 import { ActivityIndicator, Pressable, ScrollView, Text, TextInput } from 'react-native'
 import { useAuth } from '@/context/AuthContext'
-import { ApiError } from '@/lib/api'
+import { getErrorMessage } from '@/lib/api'
 
 const RegisterScreen = () => {
   const { signUp } = useAuth()
@@ -21,7 +21,7 @@ const RegisterScreen = () => {
     try {
       await signUp(name.trim(), email.trim(), password)
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : 'Could not reach the server. Try again.')
+      setError(getErrorMessage(e))
     } finally {
       setLoading(false)
     }
@@ -33,7 +33,7 @@ const RegisterScreen = () => {
       contentContainerClassName='flex-grow justify-center p-6'
       keyboardShouldPersistTaps='handled'>
       <Text className='text-4xl font-bold text-white'>Create account</Text>
-      <Text className='mb-10 mt-2 text-slate-400'>Start tracking your todos</Text>
+      <Text className='mb-10 mt-2 text-slate-400'>Start tracking your habits</Text>
 
       <Text className='mb-2 text-sm font-medium text-slate-400'>Name</Text>
       <TextInput

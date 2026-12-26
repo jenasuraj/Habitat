@@ -1,6 +1,7 @@
-import { Body, Controller, Get, HttpCode, Post, Req, UseGuards } from '@nestjs/common';
-import { AuthGuard, type AuthenticatedRequest } from './auth.guard.js';
+import { Body, Controller, Get, HttpCode, Post, UseGuards } from '@nestjs/common';
+import { AuthGuard, type AuthUser } from './auth.guard.js';
 import { AuthService } from './auth.service.js';
+import { CurrentUser } from './current-user.decorator.js';
 
 interface RegisterBody {
   email: string;
@@ -34,7 +35,7 @@ export class AuthController {
   // This is how the app validates its saved token.
   @Get('me')
   @UseGuards(AuthGuard)
-  me(@Req() request: AuthenticatedRequest) {
-    return this.authService.me(request.userId);
+  me(@CurrentUser() user: AuthUser) {
+    return this.authService.me(user.id);
   }
 }
