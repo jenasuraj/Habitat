@@ -5,18 +5,25 @@ import HabitCard from '@/components/HabitCard';
 import { STATUS_STYLES } from '@/components/StatusBadge';
 import { useHabits, type HabitStatus } from '@/context/HabitsContext';
 import { getErrorMessage } from '@/lib/api';
-
 const SUMMARY: HabitStatus[] = ['pending', 'completed', 'rejected'];
+
+
 
 export default function HabitListScreen() {
   const { habits, loading, loadHabits } = useHabits();
   const [error, setError] = useState('');
+
   const refresh = useCallback(() => {
     setError('');
     loadHabits().catch((e: unknown) => setError(getErrorMessage(e)));
   }, [loadHabits]);
   // Tabs stay mounted, so reload every time this tab comes into view
   useFocusEffect(refresh);
+
+
+  {/**ScrollView renders all its children, even the ones far off screen. With 1,000 habits, that's 1,000 cards built and kept in memory, which makes the app slow and uses lots of memory.
+  FlatList only renders what's on screen, plus a small buffer above and below. As you scroll, it creates the cards coming into view and drops the ones far away. With 1,000 habits, maybe 15 cards exist at any moment. 
+  */}
 
   return (
     <ScrollView

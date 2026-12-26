@@ -5,10 +5,9 @@ import type { CreateHabitDto } from './dto/create-habit.dto.js';
 import type { UpdateHabitStatusDto } from './dto/update-habit-status.dto.js';
 import type { UpdateHabitDto } from './dto/update-habit.dto.js';
 
+
 const HABIT_NOT_FOUND = 'Habit not found';
-
 const STATUS_LOCKED = 'Status is already set. Edit the habit to change it';
-
 const HABIT_SELECT = {
   id: true,
   name: true,
