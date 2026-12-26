@@ -2,7 +2,7 @@ import '../../global.css';
 import { Stack } from 'expo-router';
 import { ActivityIndicator, View } from 'react-native';
 import { AuthProvider, useAuth } from '@/context/AuthContext';
-import { SettingsProvider } from '@/context/SettingsContext';
+import { SettingsProvider } from '@/context/SettingsContext';  
 
 function RootNavigator() {
   const { token, isLoading } = useAuth();
