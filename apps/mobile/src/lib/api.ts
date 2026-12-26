@@ -8,8 +8,11 @@ export const setApiToken = (newToken: string | null) => {
 }
 
 export class ApiError extends Error {
-  constructor(public status: number) {
-    super(`API error ${status}`)
+  constructor(
+    public status: number,
+    message = `API error ${status}`,
+  ) {
+    super(message)
   }
 }
 
@@ -24,6 +27,12 @@ export async function api<T>(path: string, options: RequestInit = {}): Promise<T
     },
   })
 
-  if (!res.ok) throw new ApiError(res.status)
+  if (!res.ok) {
+    // NestJS errors look like { message: string | string[] }. Pass that on so
+    // screens can show it, e.g. "Email is already registered".
+    const body = await res.json().catch(() => null)
+    const message = Array.isArray(body?.message) ? body.message.join(', ') : body?.message
+    throw new ApiError(res.status, message)
+  }
   return res.json()
 }

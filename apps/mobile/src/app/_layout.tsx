@@ -1,11 +1,21 @@
 import '../../global.css';
-import { Stack } from 'expo-router';
+import { Stack, usePathname } from 'expo-router';
+import { useEffect } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import { AuthProvider, useAuth } from '@/context/AuthContext';
-import { SettingsProvider } from '@/context/SettingsContext';  
+import { SettingsProvider } from '@/context/SettingsContext';
 
 function RootNavigator() {
-  const { token, isLoading } = useAuth();
+  const { token, isLoading, revalidate } = useAuth();
+  const pathname = usePathname();
+
+  // Re-check the token with the API (GET /auth/me) on every page change.
+  // A rejected token clears the session, and Stack.Protected sends the user to login.
+  useEffect(() => {
+    if (!isLoading && token) revalidate();
+    // Only page changes should trigger this, not token/loading updates.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pathname]);
 
   // While the saved token is being checked, show a spinner instead of
   // flashing the login screen.
@@ -25,9 +35,10 @@ function RootNavigator() {
         <Stack.Screen name="todos" />
       </Stack.Protected>
 
-      {/* Logged out: only login */}
+      {/* Logged out: only login and register */}
       <Stack.Protected guard={!token}>
         <Stack.Screen name="login" />
+        <Stack.Screen name="register" />
       </Stack.Protected>
     </Stack>
   );

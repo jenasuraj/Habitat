@@ -1,3 +1,4 @@
+import { Link } from 'expo-router'
 import React, { useState } from 'react'
 import { ActivityIndicator, Pressable, Text, TextInput, View } from 'react-native'
 import { useAuth } from '@/context/AuthContext'
@@ -64,6 +65,13 @@ const LoginScreen = () => {
           </Text>
         )}
       </Pressable>
+
+      <Text className='mt-6 text-center text-slate-400'>
+        New here?{' '}
+        <Link href='/register' replace className='font-semibold text-amber-400'>
+          Create an account
+        </Link>
+      </Text>
     </View>
   )
 }

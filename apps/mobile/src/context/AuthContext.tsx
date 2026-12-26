@@ -17,7 +17,9 @@ interface Session {
 interface AuthContextType extends Session {
   isLoading: boolean;
   signIn: (email: string, password: string) => Promise<void>;
+  signUp: (name: string, email: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
+  revalidate: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | null>(null);
@@ -49,6 +51,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session>({ token: null, user: null });
   const [isLoading, setIsLoading] = useState(true);
 
+  // Keep the old object when nothing changed, so screens don't re-render.
+  const updateSession = (next: Session) =>
+    setSession((prev) =>
+      prev.token === next.token && prev.user?.id === next.user?.id ? prev : next
+    );
+
+  const revalidate = () => checkSession().then(updateSession);
+
   // Validate once when the app starts...
   useEffect(() => {
     checkSession()
@@ -59,7 +69,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // ...and again whenever the app comes back to the foreground.
   useEffect(() => {
     const subscription = AppState.addEventListener('change', (state) => {
-      if (state === 'active') checkSession().then(setSession);
+      if (state === 'active') checkSession().then(updateSession);
     });
     return () => subscription.remove();
   }, []);
@@ -74,6 +84,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setSession({ token, user: await api<User>('/auth/me') });
   };
 
+  // Register returns a token too, so the user is logged in right away.
+  const signUp = async (name: string, email: string, password: string) => {
+    const { token, user } = await api<{ token: string; user: User }>('/auth/register', {
+      method: 'POST',
+      body: JSON.stringify({ name, email, password }),
+    });
+    await saveToken(token);
+    setApiToken(token);
+    setSession({ token, user });
+  };
+
   const signOut = async () => {
     await removeToken();
     setApiToken(null);
@@ -81,7 +102,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <AuthContext.Provider value={{ ...session, isLoading, signIn, signOut }}>
+    <AuthContext.Provider value={{ ...session, isLoading, signIn, signUp, signOut, revalidate }}>
       {children}
     </AuthContext.Provider>
   );
