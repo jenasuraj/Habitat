@@ -4,5 +4,4 @@
 **/.env
 **/.env.*
 .git
-apps/mobile/*
-!apps/mobile/package.json
+apps/mobile
